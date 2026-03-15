@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>MNVN Icon Generator</title>
+<style>
+  body { background:#020304; color:#f59e0b; font-family:'Share Tech Mono',monospace; padding:30px; }
+  canvas { display:none; }
+  .status { margin:10px 0; font-size:12px; letter-spacing:0.1em; }
+  .btn { background:rgba(245,158,11,0.15); border:1px solid #f59e0b; color:#fbbf24; padding:10px 24px; font-family:inherit; font-size:13px; letter-spacing:0.15em; cursor:pointer; text-transform:uppercase; margin:10px 0; display:block; }
+  .btn:hover { background:rgba(245,158,11,0.3); }
+  a { color:#fbbf24; }
+</style>
+</head>
+<body>
+<h2 style="font-family:Orbitron,monospace;letter-spacing:0.2em;">MNVN ICON GENERATOR</h2>
+<p style="font-size:12px;color:#8a7a5a;margin-bottom:20px;">Run this once to generate all PWA icon files. Save each one into your <code>icons/</code> folder.</p>
+<button class="btn" onclick="generateAll()">Generate All Icons</button>
+<div id="output"></div>
+<canvas id="canvas"></canvas>
+
+<script>
+const SIZES = [72, 96, 128, 144, 152, 192, 384, 512];
+
+function drawIcon(ctx, size) {
+  const s = size;
+  const pad = s * 0.08;
+
+  // Background
+  ctx.fillStyle = '#020304';
+  ctx.fillRect(0, 0, s, s);
+
+  // Outer border glow
+  ctx.strokeStyle = 'rgba(245,158,11,0.4)';
+  ctx.lineWidth = Math.max(1, s * 0.015);
+  ctx.strokeRect(pad, pad, s - pad*2, s - pad*2);
+
+  // Inner accent line top
+  const grad = ctx.createLinearGradient(pad, 0, s-pad, 0);
+  grad.addColorStop(0, 'transparent');
+  grad.addColorStop(0.5, '#f59e0b');
+  grad.addColorStop(1, 'transparent');
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = Math.max(1, s * 0.012);
+  ctx.beginPath();
+  ctx.moveTo(pad, pad);
+  ctx.lineTo(s - pad, pad);
+  ctx.stroke();
+
+  // Corner accents
+  const cornerLen = s * 0.12;
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = Math.max(1.5, s * 0.02);
+  // TL
+  ctx.beginPath(); ctx.moveTo(pad, pad + cornerLen); ctx.lineTo(pad, pad); ctx.lineTo(pad + cornerLen, pad); ctx.stroke();
+  // TR
+  ctx.beginPath(); ctx.moveTo(s-pad-cornerLen, pad); ctx.lineTo(s-pad, pad); ctx.lineTo(s-pad, pad+cornerLen); ctx.stroke();
+  // BL
+  ctx.beginPath(); ctx.moveTo(pad, s-pad-cornerLen); ctx.lineTo(pad, s-pad); ctx.lineTo(pad+cornerLen, s-pad); ctx.stroke();
+  // BR
+  ctx.beginPath(); ctx.moveTo(s-pad-cornerLen, s-pad); ctx.lineTo(s-pad, s-pad); ctx.lineTo(s-pad, s-pad-cornerLen); ctx.stroke();
+
+  // Glow circle behind M
+  const cx = s * 0.5, cy = s * 0.48;
+  const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, s * 0.35);
+  glow.addColorStop(0, 'rgba(245,158,11,0.18)');
+  glow.addColorStop(1, 'transparent');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, s, s);
+
+  // MNVN text
+  const fontSize = Math.round(s * 0.28);
+  ctx.font = `900 ${fontSize}px Orbitron, monospace`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#fbbf24';
+  ctx.shadowColor = '#f59e0b';
+  ctx.shadowBlur = s * 0.08;
+  ctx.fillText('MNVN', cx, cy - fontSize * 0.05);
+
+  // Year below
+  ctx.shadowBlur = 0;
+  const yearSize = Math.round(s * 0.09);
+  ctx.font = `400 ${yearSize}px 'Share Tech Mono', monospace`;
+  ctx.fillStyle = '#8a7a5a';
+  ctx.fillText('2026', cx, cy + fontSize * 0.62);
+
+  // Bottom scanline hint
+  for (let y = s * 0.85; y < s - pad; y += 3) {
+    ctx.fillStyle = 'rgba(245,158,11,0.03)';
+    ctx.fillRect(pad, y, s - pad*2, 1);
+  }
+}
+
+function generateAll() {
+  const out = document.getElementById('output');
+  out.innerHTML = '<p class="status">&gt; Generating icons...</p>';
+  const canvas = document.getElementById('canvas');
+  SIZES.forEach((size, i) => {
+    setTimeout(() => {
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, size, size);
+      drawIcon(ctx, size);
+      const dataURL = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = dataURL;
+      a.download = `icon-${size}.png`;
+      a.innerHTML = `<span class="status">&gt; icon-${size}.png — <span style="color:#10b981">READY</span> — <span style="color:#fbbf24">click to save →</span></span>`;
+      a.style.display = 'block'; a.style.textDecoration = 'none';
+      out.appendChild(a);
+    }, i * 80);
+  });
+
+  // Also generate a simple placeholder for screenshots
+  setTimeout(() => {
+    out.innerHTML += `<p class="status" style="margin-top:20px;color:#8a7a5a;">&gt; All icons generated. Save them to an <code>icons/</code> folder next to your index.html</p>`;
+    out.innerHTML += `<p class="status" style="color:#8a7a5a;">&gt; For screenshots: take a screenshot of your live dashboard and save as icons/screenshot-wide.png and icons/screenshot-narrow.png</p>`;
+  }, SIZES.length * 80 + 200);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#f59e0b" id="metaThemeColor"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="MNVN"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="description" content="MNVN 2026 — Personal cyberpunk dashboard. Tracker, journal, finance, goals and more."/>
+<title>MNVN · 2026</title>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"/>
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png"/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- PWA INSTALL BANNER -->
+<div id="installBanner" style="display:none">
+  <div class="install-banner-inner">
+    <span class="install-icon">⚡</span>
+    <div class="install-text">
+      <strong>Install MNVN App</strong>
+      <span>Add to home screen for the full experience</span>
+    </div>
+    <button class="install-yes" id="installBtn">Install</button>
+    <button class="install-no" onclick="dismissInstall()">✕</button>
+  </div>
+</div>
+
+<!-- CYBERPUNK OVERLAYS (dark mode only) -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="gridBg"></div>
+<canvas id="particleCanvas"></canvas>
+
+<!-- SIDEBAR HOVER TRIGGER -->
+<div id="sidebarTrigger"></div>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <button class="pin-btn" id="sidebarPin" onclick="toggleSidebarPin()" title="Pin sidebar">📌</button>
+  <div class="brand">
+    <span class="brand-name glitch" data-text="MNVN">MNVN</span>
+    <span class="brand-year">&gt; SYSTEM 2026</span>
+    <div class="brand-line"></div>
+  </div>
+  <div class="profile-row">
+    <div class="avatar">M</div>
+    <div>
+      <div class="profile-name">MNVN</div>
+      <div class="profile-date" id="sidebarDate">—</div>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-label">Overview</div>
+    <a class="nav-link active" data-page="dashboard" onclick="showPage('dashboard')">
+      <svg viewBox="0 0 20 20"><rect x="2" y="2" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="2" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="11" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="11" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      Dashboard
+    </a>
+    <div class="nav-label">Track</div>
+    <a class="nav-link" data-page="tracker" onclick="showPage('tracker')">
+      <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 10l2.5 2.5 4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      Daily Tracker
+    </a>
+    <a class="nav-link" data-page="finance" onclick="showPage('finance')">
+      <svg viewBox="0 0 20 20"><rect x="2" y="5" width="16" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 9h16" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="13" r="1" fill="currentColor"/></svg>
+      Finance
+    </a>
+    <a class="nav-link" data-page="bucketlist" onclick="showPage('bucketlist')">
+      <svg viewBox="0 0 20 20"><path d="M5 6h10M5 10h10M5 14h6" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+      Bucket List
+    </a>
+    <div class="nav-label">Create</div>
+    <a class="nav-link" data-page="journal" onclick="showPage('journal')">
+      <svg viewBox="0 0 20 20"><rect x="4" y="2" width="12" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+      Journal
+    </a>
+    <a class="nav-link" data-page="book" onclick="showPage('book')">
+      <svg viewBox="0 0 20 20"><path d="M3 4a1 1 0 011-1h5v14H4a1 1 0 01-1-1V4z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 3h6a1 1 0 011 1v12a1 1 0 01-1 1H9V3z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      The Experience
+    </a>
+    <div class="nav-label">Vault</div>
+    <a class="nav-link" data-page="docs" onclick="showPage('docs')">
+      <svg viewBox="0 0 20 20"><path d="M5 3h7l4 4v11a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3v4h4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 9h6M7 12h6M7 15h4" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+      Documents
+    </a>
+    <div class="nav-label">Explore</div>
+    <a class="nav-link" data-page="cosmos" onclick="showPage('cosmos')">
+      <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3" fill="currentColor"/><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      Cosmos
+    </a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="streak-box">
+      <span class="streak-fire">🔥</span>
+      <div><div class="streak-num" id="streakCount">0</div><div class="streak-lbl">day streak</div></div>
+    </div>
+    <!-- DAY/NIGHT TOGGLE -->
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle light/dark mode">
+      <span id="themeIcon">☀️</span>
+      <span id="themeLabel">Light</span>
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN — fixed, never moves -->
+<main id="main">
+
+  <!-- ══ DASHBOARD ══ -->
+  <section id="dashboard" class="page active">
+
+    <!-- HERO ROW: Clock + Greeting + Quote -->
+    <div class="dash-hero">
+      <div class="dash-hero-left">
+        <div class="live-clock" id="liveClock">00:00:00</div>
+        <div class="live-date" id="liveDate"></div>
+        <h1 class="dash-greeting">Good <span class="c-accent" id="timeOfDay">morning</span>, <span class="dash-name glitch" data-text="MNVN">MNVN</span></h1>
+        <div class="quote-ticker" id="quoteTicker">
+          <span class="qt-source" id="qtSource">TONY STARK</span>
+          <span class="qt-text" id="qtText"></span>
+        </div>
+      </div>
+      <div class="dash-hero-right">
+        <!-- EPIC RIGHT PANEL: HUD Status -->
+        <div class="hud-panel">
+          <div class="hud-panel-title">MNVN · STATUS REPORT</div>
+          <div class="hud-ring-row">
+            <div class="hud-ring" id="ringTasks">
+              <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" fill="none" stroke="var(--border)" stroke-width="5"/><circle cx="40" cy="40" r="32" fill="none" stroke="var(--accent)" stroke-width="5" stroke-dasharray="201" stroke-dashoffset="201" id="ringTasksCircle" stroke-linecap="round" transform="rotate(-90 40 40)"/></svg>
+              <div class="hud-ring-val" id="ringTasksVal">0%</div>
+              <div class="hud-ring-lbl">Tasks</div>
+            </div>
+            <div class="hud-ring" id="ringStreak">
+              <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" fill="none" stroke="var(--border)" stroke-width="5"/><circle cx="40" cy="40" r="32" fill="none" stroke="var(--red)" stroke-width="5" stroke-dasharray="201" stroke-dashoffset="201" id="ringStreakCircle" stroke-linecap="round" transform="rotate(-90 40 40)"/></svg>
+              <div class="hud-ring-val c-red" id="ringStreakVal">0</div>
+              <div class="hud-ring-lbl">Streak</div>
+            </div>
+            <div class="hud-ring" id="ringBook">
+              <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" fill="none" stroke="var(--border)" stroke-width="5"/><circle cx="40" cy="40" r="32" fill="none" stroke="var(--cyan)" stroke-width="5" stroke-dasharray="201" stroke-dashoffset="201" id="ringBookCircle" stroke-linecap="round" transform="rotate(-90 40 40)"/></svg>
+              <div class="hud-ring-val" style="color:var(--cyan)" id="ringBookVal">0%</div>
+              <div class="hud-ring-lbl">Book</div>
+            </div>
+          </div>
+          <div class="hud-bars">
+            <div class="hud-bar-row">
+              <span class="hud-bar-lbl">Journals</span>
+              <div class="hud-bar-track"><div class="hud-bar-fill" id="barJournals" style="width:0%"></div></div>
+              <span class="hud-bar-num" id="barJournalsNum">0</span>
+            </div>
+            <div class="hud-bar-row">
+              <span class="hud-bar-lbl">Chapters</span>
+              <div class="hud-bar-track"><div class="hud-bar-fill red" id="barChapters" style="width:0%"></div></div>
+              <span class="hud-bar-num" id="barChaptersNum">0</span>
+            </div>
+            <div class="hud-bar-row">
+              <span class="hud-bar-lbl">Streak</span>
+              <div class="hud-bar-track"><div class="hud-bar-fill cyan" id="barStreak" style="width:0%"></div></div>
+              <span class="hud-bar-num" id="barStreakNum">0d</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAT ROW -->
+    <div class="stat-row">
+      <div class="stat-card"><div class="sc-label">Tasks Today</div><div class="sc-val c-accent" id="dashTaskCount">0/0</div></div>
+      <div class="stat-card"><div class="sc-label">Day Streak</div><div class="sc-val c-red" id="dashStreak">0</div></div>
+      <div class="stat-card"><div class="sc-label">Journal Entries</div><div class="sc-val c-accent" id="dashJournalCount">0</div></div>
+      <div class="stat-card"><div class="sc-label">Book Chapters</div><div class="sc-val c-red" id="dashBookCount">0</div></div>
+    </div>
+
+    <!-- MAIN DASH GRID -->
+    <div class="dash-main-grid">
+
+      <!-- LEFT: Animated Vision Goals -->
+      <div class="card goals-card">
+        <div class="card-head">
+          <span class="card-ttl">2026 Vision Goals</span>
+          <span class="pill amber">MNVN</span>
+        </div>
+        <ul class="vision-list animated-goals" id="visionList">
+          <li class="goal-item" style="--i:0"><span class="dot amber"></span><span class="goal-text">RFIC Field Engineer – Intern</span><span class="goal-bar"><span class="goal-progress" style="--p:20%"></span></span></li>
+          <li class="goal-item" style="--i:1"><span class="dot red"></span><span class="goal-text">Rid of all pull-back habits</span><span class="goal-bar"><span class="goal-progress red" style="--p:40%"></span></span></li>
+          <li class="goal-item" style="--i:2"><span class="dot amber"></span><span class="goal-text">Read 12 books this year</span><span class="goal-bar"><span class="goal-progress" style="--p:10%"></span></span></li>
+          <li class="goal-item" style="--i:3"><span class="dot red"></span><span class="goal-text">Learn JKD martial arts</span><span class="goal-bar"><span class="goal-progress red" style="--p:30%"></span></span></li>
+          <li class="goal-item" style="--i:4"><span class="dot amber"></span><span class="goal-text">Publish "The Experience"</span><span class="goal-bar"><span class="goal-progress" style="--p:15%"></span></span></li>
+          <li class="goal-item" style="--i:5"><span class="dot red"></span><span class="goal-text">Learn video editing & audio</span><span class="goal-bar"><span class="goal-progress red" style="--p:25%"></span></span></li>
+          <li class="goal-item" style="--i:6"><span class="dot amber"></span><span class="goal-text">₹1500 Navi SIP monthly</span><span class="goal-bar"><span class="goal-progress" style="--p:50%"></span></span></li>
+          <li class="goal-item" style="--i:7"><span class="dot red"></span><span class="goal-text">1 YouTube video per month</span><span class="goal-bar"><span class="goal-progress red" style="--p:0%"></span></span></li>
+        </ul>
+      </div>
+
+      <!-- CENTER: Reward System -->
+      <div class="card rewards-card">
+        <div class="card-head">
+          <span class="card-ttl">Reward System</span>
+          <span class="pill red" id="rewardPointsBadge">0 pts</span>
+        </div>
+        <div class="reward-points-bar">
+          <div class="rp-track"><div class="rp-fill" id="rewardFill" style="width:0%"></div></div>
+          <div class="rp-label"><span id="rewardPtsLabel">0</span> / 100 pts to next unlock</div>
+        </div>
+        <div class="reward-list" id="rewardList">
+          <!-- rendered by JS -->
+        </div>
+        <button class="btn-ghost" style="width:100%;margin-top:10px;font-size:10px;" onclick="showPage('tracker')">+ EARN POINTS TODAY →</button>
+      </div>
+
+      <!-- RIGHT: Quote Wall + Focus -->
+      <div class="card quote-focus-card">
+        <div class="card-head"><span class="card-ttl">Today's Fuel</span><span class="pill amber">Wisdom</span></div>
+        <!-- Big quote display -->
+        <div class="big-quote-box" id="bigQuoteBox">
+          <div class="bq-char" id="bqChar">⚙️</div>
+          <div class="bq-text" id="bqText"></div>
+          <div class="bq-author" id="bqAuthor"></div>
+          <div class="bq-nav">
+            <button class="bq-btn" onclick="prevQuote()">‹</button>
+            <div class="bq-dots" id="bqDots"></div>
+            <button class="bq-btn" onclick="nextQuote()">›</button>
+          </div>
+        </div>
+        <div class="focus-list" style="margin-top:14px;">
+          <div class="focus-item"><span class="dot amber"></span>Log daily tracker</div>
+          <div class="focus-item"><span class="dot red"></span>Write a journal entry</div>
+          <div class="focus-item"><span class="dot amber"></span>Work on The Experience</div>
+          <div class="focus-item"><span class="dot red"></span>No pull-back habits today</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ══ DAILY TRACKER ══ -->
+  <section id="tracker" class="page">
+    <div class="page-header">
+      <div>
+        <div class="eyebrow">Build discipline — one day at a time</div>
+        <h1 class="page-title">Daily <span class="c-accent">Tracker</span></h1>
+      </div>
+      <div class="date-nav">
+        <button class="icon-btn" onclick="changeTrackerDate(-1)">‹</button>
+        <span id="trackerDateLabel" class="date-label">Today</span>
+        <button class="icon-btn" onclick="changeTrackerDate(1)">›</button>
+      </div>
+    </div>
+    <div class="tracker-grid" id="trackerGrid">
+      <!-- Rendered by JS — fully editable -->
+    </div>
+  </section>
+
+  <!-- ══ FINANCE ══ -->
+  <section id="finance" class="page">
+    <div class="page-header">
+      <div>
+        <div class="eyebrow">Budget · Invest · Grow</div>
+        <h1 class="page-title">Finance <span class="c-red">Status</span></h1>
+      </div>
+      <select id="financeMonth" class="select-field" onchange="loadFinance()">
+        <option>January</option><option>February</option><option>March</option>
+        <option>April</option><option>May</option><option>June</option>
+        <option>July</option><option>August</option><option>September</option>
+        <option>October</option><option>November</option><option>December</option>
+      </select>
+    </div>
+    <div class="fin-summary">
+      <div class="fin-tile"><div class="ft-lbl">Total Income</div><div class="ft-val c-accent">₹<span id="totalIncome">0</span></div></div>
+      <div class="fin-tile"><div class="ft-lbl">Total Expenses</div><div class="ft-val c-red">₹<span id="totalExpenses">0</span></div></div>
+      <div class="fin-tile"><div class="ft-lbl">Net Savings</div><div class="ft-val c-accent">₹<span id="totalSavings">0</span></div></div>
+      <div class="fin-tile"><div class="ft-lbl">SIP Invested</div><div class="ft-val c-red">₹<span id="totalSip">0</span></div></div>
+    </div>
+    <!-- CATEGORY CHART -->
+    <div class="chart-section">
+      <div class="chart-head">
+        <span class="chart-title">Spending by Category</span>
+        <div class="chart-toggles">
+          <button class="chart-toggle active" id="tog-bar"  onclick="switchChart('bar')">Bar</button>
+          <button class="chart-toggle"        id="tog-line" onclick="switchChart('line')">Line</button>
+          <button class="chart-toggle"        id="tog-pie"  onclick="switchChart('pie')">Pie</button>
+        </div>
+      </div>
+      <div class="chart-wrap"><canvas id="financeChart"></canvas></div>
+      <div class="chart-legend" id="chartLegend"></div>
+    </div>
+    <div class="fin-grid">
+      <div class="card">
+        <div class="card-head"><span class="card-ttl">Fixed Monthly Budget</span></div>
+        <table class="budget-table">
+          <tr><td>Mobile Recharge</td><td class="c-accent fw6">₹500</td></tr>
+          <tr><td>Internet</td><td class="c-accent fw6">₹500</td></tr>
+          <tr><td>Nutrient Foods</td><td class="c-accent fw6">₹500</td></tr>
+          <tr><td>Shopping &amp; Grooming</td><td class="c-accent fw6">₹1,500</td></tr>
+          <tr class="tr-total"><td>Monthly Cap</td><td class="c-red fw6">₹4,500</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-ttl">Investments</span></div>
+        <div class="invest-list">
+          <div class="invest-row">
+            <div><div class="inv-name">Navi SIP</div><div class="inv-sub">Target: ₹2,000/mo</div></div>
+            <input type="number" id="naviSip" class="inv-input" placeholder="1500" onchange="saveFinance()"/>
+          </div>
+          <div class="invest-row">
+            <div><div class="inv-name">Gold ETF</div><div class="inv-sub">Target: ₹500/mo</div></div>
+            <input type="number" id="goldEtf" class="inv-input" placeholder="500" onchange="saveFinance()"/>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-ttl">Add Transaction</span></div>
+        <div class="tx-form">
+          <input type="text"   id="txDesc"     class="field-input" placeholder="Description"/>
+          <input type="number" id="txAmount"   class="field-input" placeholder="Amount ₹"/>
+          <select id="txType" class="field-input">
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+          <select id="txCategory" class="field-input">
+            <option value="salary">💼 Salary / Allowance</option>
+            <option value="freelance">💻 Freelance</option>
+            <option value="groceries">🛒 Groceries</option>
+            <option value="food">🍛 Food & Dining</option>
+            <option value="shopping">🛍️ Shopping</option>
+            <option value="bills">⚡ Bills & Utilities</option>
+            <option value="transport">🚌 Transport</option>
+            <option value="health">💊 Health</option>
+            <option value="education">📚 Education</option>
+            <option value="entertainment">🎬 Entertainment</option>
+            <option value="investment">📈 Investment</option>
+            <option value="other">📦 Other</option>
+          </select>
+          <button class="btn-primary" onclick="addTransaction()">Add Transaction</button>
+        </div>
+        <div id="transactionList" class="tx-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ BUCKET LIST ══ -->
+  <section id="bucketlist" class="page">
+    <div class="page-header">
+      <div>
+        <div class="eyebrow">Things to build · Things to own · Things to experience</div>
+        <h1 class="page-title">Bucket <span class="c-accent">List</span></h1>
+      </div>
+      <button class="btn-primary" onclick="openBucketModal()">+ Add Item</button>
+    </div>
+    <div class="tab-row">
+      <button class="tab active" onclick="switchTab('hardware',this)">🔧 Hardware</button>
+      <button class="tab" onclick="switchTab('software',this)">💻 Software</button>
+      <button class="tab" onclick="switchTab('life',this)">🌍 Life</button>
+    </div>
+    <div class="bucket-grid" id="bucketContent"></div>
+    <div class="modal-overlay" id="bucketModal">
+      <div class="modal">
+        <div class="modal-head"><h3>New Bucket Item</h3><button class="modal-close" onclick="closeBucketModal()">✕</button></div>
+        <input type="text" id="bName" class="field-input" placeholder="Item name"/>
+        <textarea id="bDesc" class="field-input field-ta" placeholder="Description — what is it, why do you want it?"></textarea>
+        <input type="url" id="bLink" class="field-input" placeholder="https://link-to-resource.com"/>
+        <select id="bCat" class="field-input">
+          <option value="hardware">🔧 Hardware</option>
+          <option value="software">💻 Software</option>
+          <option value="life">🌍 Life</option>
+        </select>
+        <div class="modal-footer">
+          <button class="btn-ghost" onclick="closeBucketModal()">Cancel</button>
+          <button class="btn-primary" onclick="saveBucketItem()">Save Item</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ JOURNAL ══ -->
+  <section id="journal" class="page">
+    <div class="page-header">
+      <div>
+        <div class="eyebrow">Thoughts · Reflections · Truth</div>
+        <h1 class="page-title">Daily <span class="c-accent">Journal</span></h1>
+      </div>
+      <button class="btn-primary" onclick="newJournal()">+ New Entry</button>
+    </div>
+    <div class="split-layout">
+      <div class="split-left">
+        <input type="text" id="journalSearch" class="field-input" placeholder="Search entries..." oninput="renderJournalList()"/>
+        <div id="journalList" class="entry-list"></div>
+      </div>
+      <div class="split-right">
+        <div class="empty-state" id="journalEmpty"><div class="es-icon">✦</div><p>Select an entry or create a new one</p></div>
+        <div id="journalWrite" class="editor-wrap">
+          <input type="text" id="journalTitle" class="editor-title" placeholder="Entry title..."/>
+          <div class="editor-meta" id="journalMeta"></div>
+          <textarea id="journalContent" class="editor-body" placeholder="Write freely. This space is yours."></textarea>
+          <div class="editor-actions">
+            <button class="btn-danger" onclick="deleteJournal()">Delete</button>
+            <button class="btn-primary" onclick="saveJournal()">Save Entry</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ THE EXPERIENCE ══ -->
+  <section id="book" class="page">
+    <div class="page-header">
+      <div>
+        <div class="eyebrow">Your story · Your words · Your legacy</div>
+        <h1 class="page-title book-italic"><em>The</em> <span class="c-red">Experience</span></h1>
+      </div>
+      <button class="btn-primary" onclick="newChapter()">+ New Chapter</button>
+    </div>
+    <div class="book-meta-row">
+      <div class="bm-item"><span class="bm-val" id="chapterCount">0</span><span class="bm-lbl">Chapters</span></div>
+      <div class="bm-divider"></div>
+      <div class="bm-item"><span class="bm-val" id="wordCount">0</span><span class="bm-lbl">Total Words</span></div>
+      <div class="bm-divider"></div>
+      <div class="bm-item"><span class="bm-val">4</span><span class="bm-lbl">Target/Month</span></div>
+    </div>
+    <div class="split-layout">
+      <div class="split-left">
+        <div class="panel-label">Chapters</div>
+        <div id="chapterList" class="entry-list"></div>
+      </div>
+      <div class="split-right">
+        <div class="empty-state" id="bookEmpty"><div class="es-icon book-es-icon">T·E</div><p>Select a chapter or start a new one</p></div>
+        <div id="bookWrite" class="editor-wrap">
+          <input type="text" id="chapterTitle" class="editor-title" placeholder="Chapter title..."/>
+          <div class="editor-meta" id="chapterMeta"></div>
+          <textarea id="chapterContent" class="editor-body book-font" placeholder="Begin writing your chapter here..." oninput="liveWordCount()"></textarea>
+          <div class="editor-actions">
+            <button class="btn-danger" onclick="deleteChapter()">Delete</button>
+            <button class="btn-primary" onclick="saveChapter()">Save Chapter</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ DOCUMENTS VAULT ══ -->
+  <section id="docs" class="page">
+    <div class="page-header">
+      <div>
+        <div class="eyebrow">Education · Certificates · Projects · Personal</div>
+        <h1 class="page-title">Document <span class="c-accent">Vault</span></h1>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn-ghost" onclick="openFolderModal()">+ Folder</button>
+        <button class="btn-primary" onclick="openDocModal()">+ Add File</button>
+      </div>
+    </div>
+    <div class="breadcrumb" id="docsBreadcrumb">
+      <span class="bc-item active" onclick="navToRoot()">🏠 My Vault</span>
+    </div>
+    <input type="text" id="docsSearch" class="field-input" style="max-width:320px;margin-bottom:18px;" placeholder="Search files..." oninput="renderDocs()"/>
+    <div class="docs-grid" id="docsGrid"></div>
+
+    <!-- Add File Modal -->
+    <div class="modal-overlay" id="docModal">
+      <div class="modal">
+        <div class="modal-head"><h3>Add Document</h3><button class="modal-close" onclick="closeDocModal()">✕</button></div>
+        <input type="text" id="docName" class="field-input" placeholder="File / document name"/>
+        <textarea id="docDesc" class="field-input field-ta" placeholder="Description or notes..."></textarea>
+        <input type="url" id="docLink" class="field-input" placeholder="https://drive.google.com/... or any link"/>
+        <select id="docType" class="field-input">
+          <option value="pdf">📄 PDF</option>
+          <option value="image">🖼️ Image</option>
+          <option value="link">🔗 Link / URL</option>
+          <option value="note">📝 Note</option>
+          <option value="certificate">🏅 Certificate</option>
+          <option value="resume">📋 Resume / CV</option>
+          <option value="other">📁 Other</option>
+        </select>
+        <select id="docCategory" class="field-input">
+          <option value="education">🎓 Education</option>
+          <option value="certificates">🏅 Certificates</option>
+          <option value="projects">🛠️ Projects</option>
+          <option value="internship">💼 Internship</option>
+          <option value="personal">👤 Personal</option>
+          <option value="finance">💰 Finance</option>
+          <option value="other">📦 Other</option>
+        </select>
+        <div class="modal-footer">
+          <button class="btn-ghost" onclick="closeDocModal()">Cancel</button>
+          <button class="btn-primary" onclick="saveDoc()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- New Folder Modal -->
+    <div class="modal-overlay" id="folderModal">
+      <div class="modal" style="max-width:360px;">
+        <div class="modal-head"><h3>New Folder</h3><button class="modal-close" onclick="closeFolderModal()">✕</button></div>
+        <input type="text" id="folderName" class="field-input" placeholder="Folder name (e.g. Semester 6)"/>
+        <div class="modal-footer">
+          <button class="btn-ghost" onclick="closeFolderModal()">Cancel</button>
+          <button class="btn-primary" onclick="saveFolder()">Create</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Doc View Modal -->
+    <div class="modal-overlay" id="docViewModal">
+      <div class="modal">
+        <div class="modal-head"><h3 id="dvTitle">Document</h3><button class="modal-close" onclick="closeDocView()">✕</button></div>
+        <div id="dvBody"></div>
+        <div class="modal-footer">
+          <button class="btn-danger" id="dvDelete">Delete</button>
+          <button class="btn-ghost" onclick="closeDocView()">Close</button>
+          <a id="dvOpenLink" class="btn-primary" target="_blank" rel="noopener" style="text-decoration:none;display:none;">Open ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ COSMOS ══ -->
+  <section id="cosmos" class="page cosmos-pg">
+    <canvas id="cosmosCanvas"></canvas>
+    <div class="cosmos-body">
+      <div class="cosmos-name">MNVN</div>
+      <div class="cosmos-sub">2026 · Your Universe</div>
+      <div class="cosmos-quote" id="cosmosQuote"></div>
+      <div class="cosmos-row">
+        <div class="cs"><span id="cStreak">0</span><small>streak</small></div>
+        <div class="cs"><span id="cJournals">0</span><small>journals</small></div>
+        <div class="cs"><span id="cChapters">0</span><small>chapters</small></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="app.js"></script>
+<script>
+// ── SERVICE WORKER REGISTRATION ──
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(reg => {
+        console.log('[MNVN] Service Worker registered:', reg.scope);
+        reg.addEventListener('updatefound', () => {
+          const newWorker = reg.installing;
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              if (confirm('MNVN has an update! Reload to apply?')) {
+                newWorker.postMessage({ type: 'SKIP_WAITING' });
+                window.location.reload();
+              }
+            }
+          });
+        });
+      })
+      .catch(err => console.log('[MNVN] SW registration failed:', err));
+  });
+}
+
+// ── PWA INSTALL PROMPT ──
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Show banner after 3 seconds if not dismissed before
+  if (!localStorage.getItem('mnvn_install_dismissed')) {
+    setTimeout(() => {
+      document.getElementById('installBanner').style.display = 'block';
+    }, 3000);
+  }
+});
+
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') {
+    document.getElementById('installBanner').style.display = 'none';
+    showToast('🚀 MNVN installed successfully!');
+  }
+  deferredPrompt = null;
+});
+
+function dismissInstall() {
+  document.getElementById('installBanner').style.display = 'none';
+  localStorage.setItem('mnvn_install_dismissed', '1');
+}
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBanner').style.display = 'none';
+  showToast('✅ MNVN is now installed!');
+});
+
+// ── HANDLE SHORTCUT DEEP LINKS ──
+const urlParams = new URLSearchParams(window.location.search);
+const startPage = urlParams.get('page');
+if (startPage) {
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => showPage(startPage), 500);
+  });
+}
+
+// ── UPDATE THEME-COLOR META ON TOGGLE ──
+function updateThemeMeta(theme) {
+  const meta = document.getElementById('metaThemeColor');
+  if (meta) meta.content = theme === 'dark' ? '#020304' : '#f8f9fc';
+}
+
+// Patch toggleTheme to also update meta
+const _origToggle = window.toggleTheme;
+window.toggleTheme = function() {
+  _origToggle();
+  const theme = document.documentElement.getAttribute('data-theme');
+  updateThemeMeta(theme);
+};
+
+function setMobileActive(btn) {
+  document.querySelectorAll('.mobile-nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="mobile-nav" id="mobileNav">
+  <button class="mobile-nav-btn active" onclick="showPage('dashboard');setMobileActive(this)">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="7" height="7" rx="1"/><rect x="11" y="2" width="7" height="7" rx="1"/><rect x="2" y="11" width="7" height="7" rx="1"/><rect x="11" y="11" width="7" height="7" rx="1"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="mobile-nav-btn" onclick="showPage('tracker');setMobileActive(this)">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M6.5 10l2.5 2.5 4.5-4.5"/></svg>
+    <span>Track</span>
+  </button>
+  <button class="mobile-nav-btn" onclick="showPage('journal');setMobileActive(this)">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="2" width="12" height="16" rx="2"/><path d="M7 7h6M7 10h6M7 13h4"/></svg>
+    <span>Journal</span>
+  </button>
+  <button class="mobile-nav-btn" onclick="showPage('finance');setMobileActive(this)">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="16" height="12" rx="2"/><path d="M2 9h16"/><circle cx="6" cy="13" r="1" fill="currentColor"/></svg>
+    <span>Finance</span>
+  </button>
+  <button class="mobile-nav-btn" onclick="showPage('book');setMobileActive(this)">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4a1 1 0 011-1h5v14H4a1 1 0 01-1-1V4z"/><path d="M9 3h6a1 1 0 011 1v12a1 1 0 01-1 1H9V3z"/></svg>
+    <span>Book</span>
+  </button>
+  <button class="mobile-nav-btn" onclick="showPage('docs');setMobileActive(this)">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 3h7l4 4v11a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M12 3v4h4"/></svg>
+    <span>Vault</span>
+  </button>
+</nav>
+
+</html>
